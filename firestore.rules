@@ -1,0 +1,50 @@
+rules_version = '2';
+// Earthlore Books: who can read and write what.
+// owner  – everything, and manages people
+// office – the books (docs), site submissions (inbox), site attendance
+// site   – project names + attendance (site/*), sends to the office (inbox), reads only their own sends
+// off    – nothing
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function studio(sid) { return get(/databases/$(db)/documents/studios/$(sid)).data; }
+    function member(sid) { return get(/databases/$(db)/documents/studios/$(sid)/members/$(request.auth.uid)).data; }
+    function hasMember(sid) { return signedIn() && exists(/databases/$(db)/documents/studios/$(sid)/members/$(request.auth.uid)); }
+    function role(sid) { return hasMember(sid) ? member(sid).role : 'none'; }
+    function isOwner(sid) { return signedIn() && exists(/databases/$(db)/documents/studios/$(sid)) && studio(sid).ownerUid == request.auth.uid; }
+    function isOffice(sid) { return isOwner(sid) || role(sid) in ['owner', 'office']; }
+    function isCrew(sid) { return isOffice(sid) || role(sid) == 'site'; }
+
+    match /studios/{sid} {
+      // There is one studio, "earthlore". The first person to sign in claims it as its owner; nobody can take it over
+      // afterwards, and no other studio can be made, so a stranger who signs up can read this one line and nothing else.
+      allow read: if signedIn();   // holds only the owner id
+      allow create: if signedIn() && sid == 'earthlore' && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if false;
+
+      match /members/{uid} {
+        allow read: if isOwner(sid) || (signedIn() && request.auth.uid == uid) || isOffice(sid);
+        // the owner's own row is written together with the studio claim
+        allow create: if isOwner(sid)
+          || (signedIn() && uid == request.auth.uid && request.resource.data.role == 'owner'
+              && getAfter(/databases/$(db)/documents/studios/$(sid)).data.ownerUid == request.auth.uid);
+        allow update, delete: if isOwner(sid) && uid != request.auth.uid;
+      }
+
+      match /docs/{key} {
+        allow read, write: if isOffice(sid);
+      }
+
+      match /site/{key} {
+        allow read: if isCrew(sid);
+        allow write: if isOffice(sid) || (role(sid) == 'site' && key.matches('att-.*'));
+      }
+
+      match /inbox/{id} {
+        allow read: if isOffice(sid) || (role(sid) == 'site' && resource.data.uid == request.auth.uid);
+        allow create: if isCrew(sid) && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if isOffice(sid);
+      }
+    }
+  }
+}

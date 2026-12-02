@@ -1,0 +1,35 @@
+EARTHLORE BOOKS: WEBSITE AND PHONE APP
+Build c2619bc134. Online sync: ON. Copies to Google Drive: ON.
+
+What this folder is
+  The same Earthlore Books as the file on the laptop, prepared to live at a web address.
+  Opened in a browser it is the website. Added to a phone's home screen it is the app:
+  it opens full screen, has its own icon and works without a connection.
+
+To put it online
+  Upload everything in this folder, as it is, to a web host that serves https
+  (GitHub Pages is the one planned). index.html must stay at the top level.
+
+To put it on a phone, once it is online
+  Android (Chrome): open the address, then Menu > Install app (the app also offers this itself).
+  iPhone (Safari):  open the address, then Share > Add to Home Screen.
+  Long-press the icon for shortcuts: New entry, Chat, Daybook, Projects.
+
+Where the books are kept
+  Online, in the studio's own Firebase database. Each person signs in; the books are the same on every device.
+
+Copies in Google Drive
+  Switched on in this build. With it, the app sends two kinds of file to Google Drive:
+    every export (PDF, page, list, Excel workbook, backup), into Earthlore Books > Exports, named with the
+    date and time it was made, for example "2026-12-02_09-05-31 Daybook_TY-2026-27.csv";
+    every photo or PDF attached in the chat, into Earthlore Books > Supporting files > the project.
+  Each device is connected once: Settings > Data and backup > Connect Google Drive. It sends to the Google
+  account chosen there, so use the studio's account on every device to keep everything in one Drive.
+  This works from the web address only, not from the file on the laptop.
+
+Files
+  index.html              the whole app
+  manifest.webmanifest    name, colours, icons and shortcuts for the phone
+  sw.js                   keeps the app on the device so it opens offline
+  icon-*.png, maskable-*.png, apple-touch-icon.png, favicon.png   icons
+  fb.js, firestore.rules  online sync (Firebase) and its access rules
