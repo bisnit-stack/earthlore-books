@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Earthlore">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.EARTHLORE_SITE = {"version": "c2619bc134", "sync": true, "drive": true}; window.EARTHLORE_FIREBASE = {"apiKey": "AIzaSyCXHXVlxcDL1JtIyovp6Xii2qCosY2Ccgs", "authDomain": "earthlore-books.firebaseapp.com", "projectId": "earthlore-books", "storageBucket": "earthlore-books.firebasestorage.app", "messagingSenderId": "1064430959862", "appId": "1:1064430959862:web:4c062f961582282b5a00d7"}; window.EARTHLORE_GOOGLE = {"clientId": "1064430959862-e86bpbn27s4074n3toervldiaouebubh.apps.googleusercontent.com"};</script>
+<script>window.EARTHLORE_SITE = {"version": "9e952e3568", "sync": true, "drive": true}; window.EARTHLORE_FIREBASE = {"apiKey": "AIzaSyCXHXVlxcDL1JtIyovp6Xii2qCosY2Ccgs", "authDomain": "earthlore-books.firebaseapp.com", "projectId": "earthlore-books", "storageBucket": "earthlore-books.firebasestorage.app", "messagingSenderId": "1064430959862", "appId": "1:1064430959862:web:4c062f961582282b5a00d7"}; window.EARTHLORE_GOOGLE = {"clientId": "1064430959862-e86bpbn27s4074n3toervldiaouebubh.apps.googleusercontent.com"};</script>
 <script src="fb.js"></script>
 <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js'); });</script>
 <style>body{margin:0}
@@ -1569,6 +1569,130 @@ body:has(#studio:not([hidden])) .toast::before{display:none}
 @keyframes ebTurn{0%{background-image:var(--eb-t1); transform:none} 16.6%{background-image:var(--eb-t2); transform:none} 33.3%{background-image:var(--eb-t3); transform:none} 50%{background-image:var(--eb-t4); transform:none} 66.6%{background-image:var(--eb-t3); transform:scaleX(-1)} 83.3%{background-image:var(--eb-t2); transform:scaleX(-1)}}
 }
 @media (prefers-reduced-motion:reduce){ .eb-hello .eb-av, .eb-hello::after, .toast::before, .chat-log > .cb.bot::before, #view > .empty > p:only-child::before{animation:none!important} }
+
+/* =====================================================================
+   READABILITY · colour only, nothing moves
+   Two rules of thumb, applied everywhere:
+     1. a muted ink is only as pale as the palest ground it actually sits on
+        allows (4.5:1, or 3:1 for large type);
+     2. a surface that paints its own background also sets its own inks,
+        so writing never inherits a colour meant for another ground.
+   This file is injected last, so it settles the cases where a colour was
+   set without the matching background.
+   ===================================================================== */
+
+/* ---------- 1. the muted inks, per look ---------- */
+:root, :root:not([data-theme="light"]), :root[data-theme="light"]{
+  --ink-3:#6F6B66;          /* was #85817A — 3.9:1 on white */
+  --ph-ink:#6C6C6C;         /* placeholders */
+}
+:root[data-theme="dark"]{
+  --ink-3:#898B92;          /* was #7A7D85 — 4.2:1 on the card */
+  --ph-ink:#8B8B8B;
+}
+:root[data-theme^="norfolk"]{
+  --ink-3:#383935;          /* was #575A53 — 3.4:1 on the sage panel */
+  --ink-2:#292A26;
+  --frame-ink-2:#656863;    /* was #7A7D77 — 3.8:1 on the white frame */
+  --ph-ink:#505050;
+}
+:root[data-theme="norfolk-dark"]{
+  --frame-ink-2:#8F928B;    /* the frame is black here, so this one stays pale */
+  --page-ink-2:#ADAFA9;     /* writing straight on the black ground */
+}
+:root[data-theme="norfolk-earth"]{
+  --ink-3:#52514D;          /* was #5F5E59 */
+  --frame-ink-2:#61605C;    /* was #6B6A65 */
+  --ph-ink:#606060;
+  --acc-ink:#B14819;        /* the rust accent, dark enough to read as small type */
+}
+
+/* ---------- 2. placeholders ---------- */
+input::placeholder, textarea::placeholder{color:var(--ph-ink, #6C6C6C)!important; opacity:1!important}
+
+/* ---------- 3. surfaces that bring their own background ---------- */
+
+/* the yellow tile and its kin */
+.v4due, .v4due .label, .v4due .s, .v4due .v{--ink:#111111; --ink-2:#2E2E2E; --ink-3:#52514D; color:#111111}
+.v4due .s{color:#52514D}
+:root:not([data-theme^="norfolk"]) .pill.warn, :root:not([data-theme^="norfolk"]) .pill.accent{background:#FFE100!important; color:#111111!important}
+:root:not([data-theme^="norfolk"]) .pill.bad{background:#111111!important; color:#FFE100!important}
+:root:not([data-theme="dark"]):not([data-theme^="norfolk"]) .btn-danger{background:#FFFFFF!important; color:#111111!important; border:1.5px solid #111111!important}
+
+/* the printed document: the table head paints the brand colour, so it takes the paper ink */
+table.pt th, table.pt th.sl,
+:root[data-theme^="norfolk"] table.pt th, :root[data-theme^="norfolk"] table.pt th.sl{color:var(--p-bg)}
+
+/* black cards and black buttons in the Norfolk looks */
+:root[data-theme^="norfolk"] .card.dark, :root[data-theme^="norfolk"] .card.dark > .card-h:first-child{--frame-ink:#F7F7F4; --frame-ink-2:#BDC0B9}
+:root[data-theme^="norfolk"] .card.dark > .card-h:first-child h2,
+:root[data-theme^="norfolk"] .card.dark > .card-h:first-child h3{color:#F7F7F4}
+:root[data-theme^="norfolk"] .card.dark > .card-h:first-child .muted,
+:root[data-theme^="norfolk"] .card.dark > .card-h:first-child .small{color:#BDC0B9!important}
+/* these two take their own background from --ink, so only the writing changes here */
+:root[data-theme="norfolk-dark"] .act.dark, :root[data-theme="norfolk-dark"] .act.dark b,
+:root[data-theme="norfolk-dark"] .act.dark span, :root[data-theme="norfolk-dark"] #toast,
+:root[data-theme="norfolk-dark"] #toast *{color:#F7F7F4; --ink-2:#BDC0B9; --ink-3:#8F928B}
+
+/* card headers sit on the frame, not on the panel */
+:root[data-theme^="norfolk"] .card > .card-h:first-child{--ink-3:var(--frame-ink-2); --ink-2:var(--frame-ink-2)}
+
+/* Norfolk black: writing straight on the black ground, and the entry sheet's body */
+:root[data-theme="norfolk-dark"] #view > p,
+:root[data-theme="norfolk-dark"] #view > .grid > p.hint,
+:root[data-theme="norfolk-dark"] #view > p.hint{color:var(--page-ink-2)!important}
+:root[data-theme="norfolk-dark"] .sheet-b{--ink:#F7F7F4; --ink-2:#C9CBC6; --ink-3:#ADAFA9; color:#F7F7F4}
+:root[data-theme="norfolk-dark"] .sheet-b .check, :root[data-theme="norfolk-dark"] .sheet-b .field > span{color:#F7F7F4}
+:root[data-theme="norfolk-dark"] .sheet-b .preview, :root[data-theme="norfolk-dark"] .sheet-b .preview *{--ink:#111111; --ink-2:#33352F; --ink-3:#575A53; color:#111111}
+
+/* the sand picture tile: the scrim has to carry the figures at the foot of it */
+:root[data-theme^="norfolk"] .tile.hl::after{background:linear-gradient(180deg, color-mix(in srgb, var(--panel) 0%, transparent) 8%, color-mix(in srgb, var(--panel) 78%, transparent) 46%, var(--panel) 86%)}
+:root[data-theme^="norfolk"] .tile.hl .label, :root[data-theme^="norfolk"] .tile.hl .s{color:#111111}
+
+/* ---------- 4. the hero band ----------
+   A photograph of rammed earth lies behind the page title, under a scrim of the
+   surface colour. The scrim thinned out too far on the right, and on a phone at
+   the top, leaving the greeting, the wordmark and the eyebrow on bare sand. */
+:root[data-theme="dark"] .page-h::after{background:linear-gradient(90deg, color-mix(in srgb, var(--surface) 94%, transparent) 0%, color-mix(in srgb, var(--surface) 88%, transparent) 48%, color-mix(in srgb, var(--surface) 64%, transparent) 100%)}
+:root[data-theme="norfolk-dark"] .page-h::after{background:linear-gradient(90deg, var(--frame) 0%, color-mix(in srgb, var(--frame) 92%, transparent) 50%, color-mix(in srgb, var(--frame) 62%, transparent) 100%)}
+@media (max-width:700px){
+  .page-h::after{background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, transparent) 0%, color-mix(in srgb, var(--surface) 97%, transparent) 55%)}
+  :root[data-theme^="norfolk"] .page-h::after{background:linear-gradient(180deg, color-mix(in srgb, var(--frame) 88%, transparent) 0%, var(--frame) 58%)}
+  :root[data-theme="dark"] .page-h::after{background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, transparent) 0%, color-mix(in srgb, var(--surface) 98%, transparent) 55%)}
+  :root[data-theme="norfolk-dark"] .page-h::after{background:linear-gradient(180deg, color-mix(in srgb, var(--frame) 90%, transparent) 0%, var(--frame) 58%)}
+  /* the warm corner of the poster ground is where the launcher's labels land */
+  :root:not([data-theme="dark"]):not([data-theme="norfolk-dark"]) body{background-image:
+    radial-gradient(45% 40% at 0% 100%, rgba(122,30,14,.45) 0%, rgba(122,30,14,0) 75%),
+    radial-gradient(70% 60% at 0% 78%, rgba(239,138,60,.62) 0%, rgba(239,138,60,0) 70%),
+    radial-gradient(60% 50% at 0% 25%, rgba(239,138,60,.50) 0%, rgba(239,138,60,0) 70%),
+    radial-gradient(65% 50% at 100% 0%, rgba(150,175,186,.70) 0%, rgba(150,175,186,0) 70%),
+    radial-gradient(45% 40% at 100% 65%, rgba(255,248,238,.9) 0%, rgba(255,248,238,0) 70%)}
+  :root[data-theme^="norfolk"]:not([data-theme="norfolk-dark"]) body{background-image:
+    radial-gradient(rgba(17,17,17,.20) 1px, transparent 1.3px),
+    radial-gradient(45% 40% at 0% 100%, rgba(122,30,14,.45) 0%, rgba(122,30,14,0) 75%),
+    radial-gradient(70% 60% at 0% 78%, rgba(239,138,60,.62) 0%, rgba(239,138,60,0) 70%),
+    radial-gradient(60% 50% at 0% 25%, rgba(239,138,60,.50) 0%, rgba(239,138,60,0) 70%),
+    radial-gradient(65% 50% at 100% 0%, rgba(150,175,186,.70) 0%, rgba(150,175,186,0) 70%),
+    radial-gradient(45% 40% at 100% 65%, rgba(255,248,238,.9) 0%, rgba(255,248,238,0) 70%)}
+}
+
+/* the meter's small print runs alongside the bar, so it takes the stronger grey */
+:root[data-theme^="norfolk"] .meter-top .muted{color:var(--ink-2)}
+
+/* the launcher: labels under the round buttons lie on the sand band */
+.lx-dock .lx-cl{color:var(--ink)}
+:root[data-theme="norfolk-earth"] .lx-t[data-go="reports:stand"]{--lx-dim:#1F1F1D}
+
+/* the month report: its faint greys are mixed from the ink, and the Norfolk panel is dark */
+:root[data-theme^="norfolk"] .mr-lede, :root[data-theme^="norfolk"] .mr-none,
+:root[data-theme^="norfolk"] .mr-sum span{color:color-mix(in srgb, currentColor 72%, transparent)}
+:root[data-theme^="norfolk"] .mr-dow, :root[data-theme^="norfolk"] .mr-num::after{color:color-mix(in srgb, currentColor 72%, transparent)}
+:root[data-theme^="norfolk"] .mr-day.out .mr-num{color:color-mix(in srgb, currentColor 72%, transparent)}
+:root[data-theme="norfolk-earth"] .mr-dow.today{color:var(--acc-ink)}
+
+/* the rust accent used as a background takes white, not black */
+:root[data-theme="norfolk-earth"] .count,
+:root[data-theme="norfolk-earth"] .nav button .count{background:var(--acc)!important; color:#FFFFFF!important}
 
 </style>
 <div class="app" id="app">

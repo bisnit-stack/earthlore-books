@@ -1,5 +1,5 @@
-/* Earthlore Books: keeps the app itself on the device so it opens without a connection. Version c2619bc134 */
-const CACHE = 'earthlore-c2619bc134';
+/* Earthlore Books: keeps the app itself on the device so it opens without a connection. Version 9e952e3568 */
+const CACHE = 'earthlore-9e952e3568';
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./maskable-192.png", "./maskable-512.png", "./apple-touch-icon.png", "./favicon.png", "./fb.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -1,5 +1,5 @@
 EARTHLORE BOOKS: WEBSITE AND PHONE APP
-Build c2619bc134. Online sync: ON. Copies to Google Drive: ON.
+Build 9e952e3568. Online sync: ON. Copies to Google Drive: ON.
 
 What this folder is
   The same Earthlore Books as the file on the laptop, prepared to live at a web address.
